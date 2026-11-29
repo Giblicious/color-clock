@@ -57,8 +57,8 @@ final class SettingsScreen {
         void setNapUntil(long until);
     }
 
-    /** Nap lengths step by half hours, from half an hour to six hours (minutes). */
-    private static final int NAP_STEP = 30, NAP_MIN = 30, NAP_MAX = 360;
+    /** Nap lengths step by quarter hours, from half an hour to six hours (minutes). */
+    private static final int NAP_STEP = 15, NAP_MIN = 30, NAP_MAX = 360;
     /** A wake-up time further off than this is more likely a slip than a nap (ms). */
     private static final long NAP_LONGEST = 12 * 3_600_000L;
 

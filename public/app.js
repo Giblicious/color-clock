@@ -7,8 +7,8 @@ const storageKey = "color-clock-settings-v1";
 const napKey = "color-clock-nap-v1";
 /** Shown in place of the night label during a nap; matches the Android app's. */
 const napLabel = "Nap time";
-/** Nap lengths step by half hours, from half an hour to six hours (minutes). */
-const napStep = 30, napMin = 30, napMax = 360;
+/** Nap lengths step by quarter hours, from half an hour to six hours (minutes). */
+const napStep = 15, napMin = 30, napMax = 360;
 /** A wake-up time further off than this is more likely a slip than a nap (ms). */
 const napLongest = 12 * 3_600_000;
 /** The gecko gets sleepy and heads to bed this long before night (ms). */

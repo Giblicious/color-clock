@@ -105,10 +105,10 @@ Dragging a brightness slider previews it on the screen. Settings close without s
 
 Open settings. The **Nap** tab comes first. Start a nap one of two ways:
 
-- **Nap for** a length of time. Use **−** and **+** to change it by half an hour (30 minutes to 6 hours). It remembers the last length.
+- **Nap for** a length of time. Use **−** and **+** to change it by 15 minutes (30 minutes to 6 hours). It remembers the last length.
 - **Wake up at** a time you pick. The nap starts now and ends then.
 
-The screen fades to the night color with the label "Nap time", and the gecko goes to sleep. The reminder reads "Nap · ends 2:30 PM". When the time comes, there's a normal sunrise. During a nap the **Nap** tab shows when it ends, with **− 30 min**, **+ 30 min** and **End nap now**. A nap keeps going through a restart or an update.
+The screen fades to the night color with the label "Nap time", and the gecko goes to sleep. The reminder reads "Nap · ends 2:30 PM". When the time comes, there's a normal sunrise. During a nap the **Nap** tab shows when it ends, with **− 15 min**, **+ 15 min** and **End nap now**. A nap keeps going through a restart or an update.
 
 ### Child lock
 

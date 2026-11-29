@@ -9,7 +9,7 @@
         android:layout_width="match_parent"
         android:layout_height="match_parent">
 
-        <!-- For a length of time, in half hours. -->
+        <!-- For a length of time, in quarter hours. -->
         <LinearLayout
             style="@style/Settings.Card"
             android:layout_width="0dp"
@@ -32,7 +32,7 @@
                     android:layout_width="60dp"
                     android:layout_height="60dp"
                     android:background="@drawable/bg_key"
-                    android:contentDescription="30 minutes less"
+                    android:contentDescription="15 minutes less"
                     android:gravity="center"
                     android:text="−"
                     android:textColor="@color/text"
@@ -54,7 +54,7 @@
                     android:layout_width="60dp"
                     android:layout_height="60dp"
                     android:background="@drawable/bg_key"
-                    android:contentDescription="30 minutes more"
+                    android:contentDescription="15 minutes more"
                     android:gravity="center"
                     android:text="+"
                     android:textColor="@color/text"
@@ -160,13 +160,13 @@
             <Button
                 android:id="@+id/nap_shorter"
                 style="@style/Settings.Button"
-                android:text="− 30 min" />
+                android:text="− 15 min" />
 
             <Button
                 android:id="@+id/nap_longer"
                 style="@style/Settings.Button"
                 android:layout_marginStart="10dp"
-                android:text="+ 30 min" />
+                android:text="+ 15 min" />
 
             <Button
                 android:id="@+id/nap_end"
