@@ -7,13 +7,21 @@ import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
+import android.content.pm.PackageManager;
 import android.provider.Settings;
 
-/** Device-owner policies that turn the phone into a dedicated display. */
+/**
+ * Device-owner policies that turn the phone into a dedicated display. With the kiosk off, every
+ * one of them is undone, so the phone works like any other: its own home screen, lock screen,
+ * status bar, and a screen that sleeps.
+ */
 final class Kiosk {
     private Kiosk() {}
 
     static ComponentName admin(Context context) { return new ComponentName(context, AdminReceiver.class); }
+
+    /** The clock's entry as a home screen; switched on only while the kiosk is. */
+    static ComponentName home(Context context) { return new ComponentName(context, "com.giblicious.colorclock.Home"); }
 
     static DevicePolicyManager dpm(Context context) { return context.getSystemService(DevicePolicyManager.class); }
 
@@ -28,14 +36,18 @@ final class Kiosk {
         if (!isDeviceOwner(context)) return;
         DevicePolicyManager dpm = dpm(context);
         ComponentName admin = admin(context);
-        dpm.setLockTaskPackages(admin, new String[] {context.getPackageName()});
+        Prefs prefs = new Prefs(context);
+        // Only an allowed app can pin itself, and the manifest has the clock pin itself whenever it
+        // opens while allowed. So with the kiosk off it must not be allowed, or opening it locks it.
+        dpm.setLockTaskPackages(admin, prefs.kioskWanted() ? new String[] {context.getPackageName()} : new String[0]);
         // Keep the power menu so the phone can be restarted by hand, except under child lock.
-        boolean childLock = new Prefs(context).childLock();
-        dpm.setLockTaskFeatures(admin, childLock ? DevicePolicyManager.LOCK_TASK_FEATURE_NONE : DevicePolicyManager.LOCK_TASK_FEATURE_GLOBAL_ACTIONS);
-        String stayOn = String.valueOf(android.os.BatteryManager.BATTERY_PLUGGED_AC
-                | android.os.BatteryManager.BATTERY_PLUGGED_USB
-                | android.os.BatteryManager.BATTERY_PLUGGED_WIRELESS);
-        dpm.setGlobalSetting(admin, Settings.Global.STAY_ON_WHILE_PLUGGED_IN, stayOn);
+        dpm.setLockTaskFeatures(admin, prefs.childLock() ? DevicePolicyManager.LOCK_TASK_FEATURE_NONE : DevicePolicyManager.LOCK_TASK_FEATURE_GLOBAL_ACTIONS);
+        if (prefs.kioskWanted()) {
+            String stayOn = String.valueOf(android.os.BatteryManager.BATTERY_PLUGGED_AC
+                    | android.os.BatteryManager.BATTERY_PLUGGED_USB
+                    | android.os.BatteryManager.BATTERY_PLUGGED_WIRELESS);
+            dpm.setGlobalSetting(admin, Settings.Global.STAY_ON_WHILE_PLUGGED_IN, stayOn);
+        }
     }
 
     static void lock(Activity activity) {
@@ -43,10 +55,13 @@ final class Kiosk {
         DevicePolicyManager dpm = dpm(activity);
         ComponentName admin = admin(activity);
         applyPolicies(activity);
+        setHome(activity, true);
         IntentFilter home = new IntentFilter(Intent.ACTION_MAIN);
         home.addCategory(Intent.CATEGORY_HOME);
         home.addCategory(Intent.CATEGORY_DEFAULT);
-        dpm.addPersistentPreferredActivity(admin, home, new ComponentName(activity, MainActivity.class));
+        // Older versions pointed this at the activity itself; start clean, then point at the entry.
+        dpm.clearPackagePersistentPreferredActivities(admin, activity.getPackageName());
+        dpm.addPersistentPreferredActivity(admin, home, home(activity));
         dpm.setKeyguardDisabled(admin, true);
         dpm.setStatusBarDisabled(admin, true);
         if (!isLocked(activity)) activity.startLockTask();
@@ -54,12 +69,23 @@ final class Kiosk {
 
     static void unlock(Activity activity) {
         if (isLocked(activity)) activity.stopLockTask();
+        setHome(activity, false);
         if (!isDeviceOwner(activity)) return;
         DevicePolicyManager dpm = dpm(activity);
         ComponentName admin = admin(activity);
         dpm.clearPackagePersistentPreferredActivities(admin, activity.getPackageName());
         dpm.setKeyguardDisabled(admin, false);
         dpm.setStatusBarDisabled(admin, false);
+        dpm.setLockTaskPackages(admin, new String[0]);
+        dpm.setGlobalSetting(admin, Settings.Global.STAY_ON_WHILE_PLUGGED_IN, "0");
+    }
+
+    /** Offers the clock as a home screen, or takes it off the list so the phone's own launcher is home. */
+    private static void setHome(Context context, boolean on) {
+        int state = on ? PackageManager.COMPONENT_ENABLED_STATE_ENABLED : PackageManager.COMPONENT_ENABLED_STATE_DISABLED;
+        PackageManager pm = context.getPackageManager();
+        if (pm.getComponentEnabledSetting(home(context)) == state) return;
+        pm.setComponentEnabledSetting(home(context), state, PackageManager.DONT_KILL_APP);
     }
 
     /** Hands the phone back to normal Android so the app can be uninstalled. */

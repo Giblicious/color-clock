@@ -52,7 +52,7 @@ Color Clock comes in two forms:
 
 **Built for a kid's room**
 - **Child lock.** Taps do nothing and the power menu is hidden. Settings open only with a hold in the corner plus a code shown on screen (details [below](#child-lock)).
-- **Kiosk mode.** It becomes the home screen, hides the status and navigation bars, skips the lock screen, and keeps the screen on while plugged in. Bars that get pulled down hide again by themselves.
+- **Kiosk mode.** It becomes the home screen, hides the status and navigation bars, skips the lock screen, and keeps the screen on while plugged in. Bars that get pulled down hide again by themselves. Unlock the kiosk from the Device tab and the phone works like any other: its own home screen, lock screen and status bar, and the clock no longer opens by itself.
 - **Hands-off updates.** It checks this repo's releases every 6 hours and installs new versions silently.
 
 ## Install on a phone

@@ -41,7 +41,7 @@
         android:layout_height="44dp"
         android:layout_marginTop="8dp"
         android:hint="Add a label"
-        android:imeOptions="actionDone"
+        android:imeOptions="actionDone|flagNoExtractUi|flagNoFullscreen"
         android:inputType="textCapSentences"
         android:maxLength="40"
         android:paddingStart="16dp"
