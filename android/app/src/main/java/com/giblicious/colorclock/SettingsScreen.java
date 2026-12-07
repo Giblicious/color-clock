@@ -143,7 +143,7 @@ final class SettingsScreen {
         ((TextView) view.findViewById(R.id.update_info)).setText(host.updateInfo());
         Button kiosk = view.findViewById(R.id.kiosk);
         kiosk.setOnLongClickListener(null);
-        if (BuildConfig.KITKAT_BUILD) {
+        if (!Kiosk.supportsLockTask()) {
             kiosk.setText(host.startsOnBoot() ? "Start at boot: On" : "Start at boot: Off");
             kiosk.setOnClickListener(v -> { host.setKiosk(!host.startsOnBoot()); refreshStatus(); });
         } else if (!Kiosk.isDeviceOwner(activity)) {
@@ -504,8 +504,8 @@ final class SettingsScreen {
 
     private void bindLock() {
         view.findViewById(R.id.tile_lock).setOnClickListener(v -> { childLock = !childLock; tap(v); refreshLock(); });
-        if (BuildConfig.KITKAT_BUILD) {
-            ((TextView) view.findViewById(R.id.lock_power_note)).setText("The phone's hardware buttons still work.");
+        if (Build.VERSION.SDK_INT < 28 || !Kiosk.isDeviceOwner(activity)) {
+            ((TextView) view.findViewById(R.id.lock_power_note)).setText("The phone's power menu is still available.");
         }
         refreshLock();
     }

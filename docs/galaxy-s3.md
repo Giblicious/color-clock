@@ -22,7 +22,18 @@ adb -s SERIAL install -r app/build/outputs/apk/release/app-release.apk
 adb -s SERIAL shell am start -n com.giblicious.colorclock.kitkat/com.giblicious.colorclock.MainActivity
 ```
 
-On Windows use `gradlew.bat` in place of `./gradlew`. The KitKat APK has its own package ID and keeps the clock, schedule, nap timer, brightness controls, and settings child lock. **Device > Start at boot** controls automatic launch. The phone's hardware buttons still work. The gecko, device-owner lockdown, and automatic updates are available in the regular edition. Install KitKat updates manually using the same signing key. Check the phone's date and time before setting the schedule.
+On Windows use `gradlew.bat` in place of `./gradlew`. This APK has its own package ID and keeps the clock, schedule, nap timer, brightness controls, and settings child lock. On Android 4.4 **Device > Start at boot** controls automatic launch and the hardware buttons remain available. Install updates manually using the same signing key. Check the phone's date and time before setting the schedule.
+
+## Lock the clock on Android 6 or 7
+
+The same APK can use Android's lock task mode on Android 6 or later when Color Clock is the device owner. Set the owner over USB before adding any accounts, then open the clock. On an SPH-L710 with stock Android 4.4 this requires a firmware change, such as LineageOS 14.1. The [device-specific LineageOS install procedure](https://lineageos.github.io/lineage_wiki/devices/d2spr/install/) wipes internal storage. Recheck charge limiting after changing firmware.
+
+```sh
+adb -s SERIAL shell dpm set-device-owner com.giblicious.colorclock.kitkat/com.giblicious.colorclock.AdminReceiver
+adb -s SERIAL shell am start -n com.giblicious.colorclock.kitkat/com.giblicious.colorclock.MainActivity
+```
+
+Enable **Child lock** in the clock's settings to protect its kiosk exit. Android 7 still offers the power menu. Color Clock blocks safe mode and third-party overlays while the kiosk is active. [Android lock task mode](https://developer.android.com/work/dpc/dedicated-devices/lock-task-mode)
 
 ## Continuous power
 

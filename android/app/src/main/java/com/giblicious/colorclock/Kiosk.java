@@ -9,6 +9,7 @@ import android.content.Intent;
 import android.content.IntentFilter;
 import android.content.pm.PackageManager;
 import android.os.Build;
+import android.os.UserManager;
 import android.provider.Settings;
 
 /**
@@ -28,19 +29,21 @@ final class Kiosk {
         return (DevicePolicyManager) context.getSystemService(Context.DEVICE_POLICY_SERVICE);
     }
 
+    static boolean supportsLockTask() { return Build.VERSION.SDK_INT >= 23; }
+
     static boolean isDeviceOwner(Context context) {
-        return !BuildConfig.KITKAT_BUILD && Build.VERSION.SDK_INT >= 26
+        return Build.VERSION.SDK_INT >= 23
                 && dpm(context).isDeviceOwnerApp(context.getPackageName());
     }
 
     static boolean isLocked(Context context) {
-        return !BuildConfig.KITKAT_BUILD && Build.VERSION.SDK_INT >= 26
-                && context.getSystemService(ActivityManager.class).getLockTaskModeState() != ActivityManager.LOCK_TASK_MODE_NONE;
+        return Build.VERSION.SDK_INT >= 23
+                && context.getSystemService(ActivityManager.class).getLockTaskModeState() == ActivityManager.LOCK_TASK_MODE_LOCKED;
     }
 
     /** Applies the standing device-owner policies. Safe to call repeatedly. */
     static void applyPolicies(Context context) {
-        if (Build.VERSION.SDK_INT < 26 || !isDeviceOwner(context)) return;
+        if (Build.VERSION.SDK_INT < 23 || !isDeviceOwner(context)) return;
         DevicePolicyManager dpm = dpm(context);
         ComponentName admin = admin(context);
         Prefs prefs = new Prefs(context);
@@ -57,10 +60,11 @@ final class Kiosk {
                     | android.os.BatteryManager.BATTERY_PLUGGED_WIRELESS);
             dpm.setGlobalSetting(admin, Settings.Global.STAY_ON_WHILE_PLUGGED_IN, stayOn);
         }
+        if (BuildConfig.KITKAT_BUILD) setLegacyRestrictions(dpm, admin, prefs.kioskWanted());
     }
 
     static void lock(Activity activity) {
-        if (Build.VERSION.SDK_INT < 26 || !isDeviceOwner(activity)) return;
+        if (Build.VERSION.SDK_INT < 23 || !isDeviceOwner(activity)) return;
         DevicePolicyManager dpm = dpm(activity);
         ComponentName admin = admin(activity);
         applyPolicies(activity);
@@ -77,9 +81,9 @@ final class Kiosk {
     }
 
     static void unlock(Activity activity) {
-        if (Build.VERSION.SDK_INT >= 26 && isLocked(activity)) activity.stopLockTask();
+        if (Build.VERSION.SDK_INT >= 23 && isLocked(activity)) activity.stopLockTask();
         setHome(activity, false);
-        if (Build.VERSION.SDK_INT < 26 || !isDeviceOwner(activity)) return;
+        if (Build.VERSION.SDK_INT < 23 || !isDeviceOwner(activity)) return;
         DevicePolicyManager dpm = dpm(activity);
         ComponentName admin = admin(activity);
         dpm.clearPackagePersistentPreferredActivities(admin, activity.getPackageName());
@@ -87,6 +91,19 @@ final class Kiosk {
         dpm.setStatusBarDisabled(admin, false);
         dpm.setLockTaskPackages(admin, new String[0]);
         dpm.setGlobalSetting(admin, Settings.Global.STAY_ON_WHILE_PLUGGED_IN, "0");
+        if (BuildConfig.KITKAT_BUILD) setLegacyRestrictions(dpm, admin, false);
+    }
+
+    // Android 7 still shows its power menu. Prevent safe mode and third-party overlays in kiosk.
+    @android.annotation.TargetApi(23)
+    private static void setLegacyRestrictions(DevicePolicyManager dpm, ComponentName admin, boolean locked) {
+        if (locked) {
+            dpm.addUserRestriction(admin, UserManager.DISALLOW_SAFE_BOOT);
+            dpm.addUserRestriction(admin, UserManager.DISALLOW_CREATE_WINDOWS);
+        } else {
+            dpm.clearUserRestriction(admin, UserManager.DISALLOW_SAFE_BOOT);
+            dpm.clearUserRestriction(admin, UserManager.DISALLOW_CREATE_WINDOWS);
+        }
     }
 
     /** Offers the clock as a home screen, or takes it off the list so the phone's own launcher is home. */

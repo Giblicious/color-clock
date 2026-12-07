@@ -172,7 +172,7 @@ public class MainActivity extends Activity {
     @Override
     public void onBackPressed() {
         if (settingsScreen.isOpen()) settingsScreen.close();
-        else if (!Kiosk.isLocked(this) && (!BuildConfig.KITKAT_BUILD || !prefs.childLock())) super.onBackPressed();
+        else if (!Kiosk.isLocked(this) && (Kiosk.supportsLockTask() || !prefs.childLock())) super.onBackPressed();
     }
 
     private void render() {
@@ -349,7 +349,7 @@ public class MainActivity extends Activity {
 
     private void setKiosk(boolean locked) {
         prefs.setKioskWanted(locked);
-        if (BuildConfig.KITKAT_BUILD) return;
+        if (!Kiosk.supportsLockTask()) return;
         if (locked) lockKiosk(); else Kiosk.unlock(this);
     }
 
@@ -454,7 +454,7 @@ public class MainActivity extends Activity {
         @Override
         public String deviceFacts() {
             Intent battery = batteryState();
-            String kiosk = BuildConfig.KITKAT_BUILD ? "Android 4.4 edition"
+            String kiosk = !Kiosk.supportsLockTask() ? "Settings lock only"
                     : Kiosk.isDeviceOwner(MainActivity.this) ? (Kiosk.isLocked(MainActivity.this) ? "Kiosk locked" : "Kiosk unlocked") : "Not device owner";
             return "Version " + BuildConfig.VERSION_NAME + "\n" + kiosk + "\n"
                     + "Battery " + batteryLevel(battery) + "%" + (charging(battery) ? " · charging" : "");
