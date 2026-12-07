@@ -505,7 +505,9 @@ final class SettingsScreen {
         paintToggle(view.findViewById(R.id.tile_status), view.findViewById(R.id.check_status), draft.showStatus);
         paintToggle(view.findViewById(R.id.tile_battery), view.findViewById(R.id.check_battery), draft.showBattery);
         view.findViewById(R.id.mini_battery).setBackground(rounded(day, 14));
-        view.findViewById(R.id.mini_battery_text).setAlpha(draft.showBattery ? 1f : 0.35f);
+        TextView battery = view.findViewById(R.id.mini_battery_text);
+        battery.setTextColor(ScreenView.clockInk(day));
+        battery.setAlpha(draft.showBattery ? 1f : 0.35f);
         paintToggle(view.findViewById(R.id.tile_pet), view.findViewById(R.id.check_pet), draft.pet);
         view.findViewById(R.id.mini_pet).setBackground(rounded(day, 14));
         view.findViewById(R.id.mini_pet_image).setAlpha(draft.pet ? 1f : 0.3f);

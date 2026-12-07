@@ -152,13 +152,7 @@
                 android:layout_height="wrap_content"
                 android:layout_gravity="bottom|center_horizontal"
                 android:layout_marginBottom="8dp"
-                android:background="@drawable/bg_chip"
-                android:paddingStart="8dp"
-                android:paddingEnd="8dp"
-                android:paddingTop="2dp"
-                android:paddingBottom="2dp"
-                android:text="Charging · 58%"
-                android:textColor="#E4E4E4"
+                android:text="Plugged in · 58%"
                 android:textSize="11sp" />
         </FrameLayout>
 

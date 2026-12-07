@@ -19,6 +19,7 @@ import android.view.animation.DecelerateInterpolator;
  */
 final class ScreenView extends View {
     private static final long FADE_MS = 1_200;
+    interface BackgroundListener { void changed(int color); }
 
     private final Paint clockPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint labelPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -30,6 +31,7 @@ final class ScreenView extends View {
     private int color = Color.BLACK;
     private int targetColor = Color.BLACK;
     private boolean hasColor;
+    private BackgroundListener backgroundListener;
     private String clock;
     private String label;
     private String status;
@@ -64,7 +66,8 @@ final class ScreenView extends View {
         this.status = status;
         if (!hasColor || instant) {
             if (fade != null) fade.cancel();
-            this.color = this.targetColor = color;
+            targetColor = color;
+            updateBackground(color);
             hasColor = true;
         } else if (color != targetColor) {
             targetColor = color;
@@ -72,9 +75,18 @@ final class ScreenView extends View {
             fade = ValueAnimator.ofObject(new ArgbEvaluator(), this.color, color);
             fade.setDuration(fadeMs);
             fade.setInterpolator(fadeMs > FADE_MS ? new android.view.animation.AccelerateDecelerateInterpolator() : new DecelerateInterpolator());
-            fade.addUpdateListener(animation -> { this.color = (int) animation.getAnimatedValue(); invalidate(); });
+            fade.addUpdateListener(animation -> updateBackground((int) animation.getAnimatedValue()));
             fade.start();
         }
+        invalidate();
+    }
+
+    void setBackgroundListener(BackgroundListener listener) { backgroundListener = listener; }
+    int backgroundColor() { return color; }
+
+    private void updateBackground(int color) {
+        this.color = color;
+        if (backgroundListener != null) backgroundListener.changed(color);
         invalidate();
     }
 
@@ -90,13 +102,28 @@ final class ScreenView extends View {
         return luminance > 0.6;
     }
 
+    static int clockInk(int background) {
+        return isLight(background) ? 0x38000000 : 0x48FFFFFF;
+    }
+
+    static int contrastingInk(int background) {
+        double luminance = 0.2126 * linearChannel(Color.red(background))
+                + 0.7152 * linearChannel(Color.green(background)) + 0.0722 * linearChannel(Color.blue(background));
+        // The contrast ratios of white and black are equal at this luminance.
+        return luminance > Math.sqrt(0.0525) - 0.05 ? Color.BLACK : Color.WHITE;
+    }
+
+    private static double linearChannel(int channel) {
+        double srgb = channel / 255.0;
+        return srgb <= 0.04045 ? srgb / 12.92 : Math.pow((srgb + 0.055) / 1.055, 2.4);
+    }
+
     @Override
     protected void onDraw(Canvas canvas) {
         canvas.drawColor(color);
         boolean light = isLight(color);
         int ink = light ? Color.BLACK : Color.WHITE;
-        clockPaint.setColor(ink);
-        clockPaint.setAlpha(light ? 56 : 72);
+        clockPaint.setColor(clockInk(color));
         labelPaint.setColor(ink);
         labelPaint.setAlpha(light ? 150 : 200);
         statusPaint.setColor(light ? Color.BLACK : Color.WHITE);
