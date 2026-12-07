@@ -22,7 +22,7 @@ Keep the Galaxy S III off unattended power until its battery condition and a sup
 
 The Sprint SPH-L710 (`d2spr`) was checked on Samsung Android 4.4.2 with existing root access. [Battery Charge Limit](https://github.com/sriharshaarangi/BatteryChargeLimit) 1.1.1 can use `/sys/class/power_supply/battery/charging_enable` as its custom control file, with `1` to enable charging and `0` to pause it. In a USB bench test, the app paused charging at a temporary limit and the SMB347 charger status register confirmed that charging stopped. This adds a charge ceiling for battery wear. It depends on the app running and on the handset's existing battery protections. [SMB347 driver, charge status register](https://github.com/torvalds/linux/blob/master/drivers/power/supply/smb347-charger.c)
 
-The app reapplied the temporary ceiling after Android finished starting. Charging resumed after setting the final ceiling to 80%, with recharge below 75%. Charging can start before the app loads at boot. The test verified the cutoff over a computer's USB connection. The wall charger, powered-off charging, and long-term use remain unverified.
+The app reapplied the temporary ceiling after Android finished starting. The clock setup uses a 60% ceiling and resumes charging below 50%. Charging was observed at 44% with those settings. Charging can start before the app loads at boot. The test verified the temporary cutoff over a computer's USB connection. The wall charger, powered-off charging, and long-term use remain unverified.
 
 The latest official LineageOS for this variant is Android 7.1. [LineageOS device information](https://lineageos.github.io/lineage_wiki/devices/d2spr/)
 
