@@ -78,7 +78,7 @@ Color Clock comes in two forms:
    adb shell am start -n com.giblicious.colorclock/.MainActivity
    ```
 
-Unplug it, set it on the nightstand, and plug it into a charger.
+For a Galaxy S III, first check [Android compatibility and charging](docs/galaxy-s3.md). Once the phone is ready, unplug it from the computer, set it on the nightstand, and connect its charger.
 
 > [!NOTE]
 > Step 3 is optional. Without it the app still works, but there's no kiosk lockdown and Android asks for confirmation on every update.
