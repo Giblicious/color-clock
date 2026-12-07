@@ -17,6 +17,7 @@ android {
         applicationId "com.giblicious.colorclock"
         minSdk kitkatBuild ? 19 : 26
         targetSdk 35
+        resValue "string", "app_name", kitkatBuild ? "Color Clock KitKat" : "Color Clock"
         buildConfigField "boolean", "KITKAT_BUILD", kitkatBuild.toString()
         versionCode versionProps.getProperty("versionCode").toInteger()
         versionName versionProps.getProperty("versionName")

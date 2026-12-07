@@ -131,7 +131,7 @@ public class MainActivity extends Activity {
         watchSystemBars();
 
         // Check for an update shortly after launch (giving Wi-Fi time to connect), then every 6 hours.
-        if (!BuildConfig.KITKAT_BUILD) handler.postDelayed(scheduledUpdateCheck, 30_000);
+        if (Updater.canCheck()) handler.postDelayed(scheduledUpdateCheck, 30_000);
     }
 
     @Override
@@ -355,7 +355,7 @@ public class MainActivity extends Activity {
 
     /** Checks GitHub for a newer release; {@code fromUser} shows the result as a toast. */
     private void checkForUpdate(boolean fromUser) {
-        if (BuildConfig.KITKAT_BUILD) return;
+        if (!Updater.canCheck()) return;
         Updater.checkInBackground(this, message -> {
             updateStatus = message;
             prefs.setLastUpdateCheck(System.currentTimeMillis());
@@ -462,7 +462,7 @@ public class MainActivity extends Activity {
 
         @Override
         public String updateInfo() {
-            if (BuildConfig.KITKAT_BUILD) return "Updates are installed manually.";
+            if (!Updater.canCheck()) return "Updates are installed manually on this Android version.";
             long last = prefs.lastUpdateCheck();
             String checked = last == 0 ? "Not checked yet"
                     : "Last checked " + DateUtils.getRelativeTimeSpanString(last, System.currentTimeMillis(), DateUtils.MINUTE_IN_MILLIS);

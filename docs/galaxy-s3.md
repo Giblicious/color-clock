@@ -22,7 +22,7 @@ adb -s SERIAL install -r app/build/outputs/apk/release/app-release.apk
 adb -s SERIAL shell am start -n com.giblicious.colorclock.kitkat/com.giblicious.colorclock.MainActivity
 ```
 
-On Windows use `gradlew.bat` in place of `./gradlew`. This APK has its own package ID and keeps the clock, schedule, nap timer, brightness controls, and settings child lock. On Android 4.4 **Device > Start at boot** controls automatic launch and the hardware buttons remain available. Install updates manually using the same signing key. Check the phone's date and time before setting the schedule.
+On Windows use `gradlew.bat` in place of `./gradlew`. Color Clock KitKat has its own package ID and keeps the clock, schedule, nap timer, brightness controls, and settings child lock. On Android 4.4 **Device > Start at boot** controls automatic launch and the hardware buttons remain available. Install updates manually on Android 4.4 using the same signing key. Check the phone's date and time before setting the schedule.
 
 ## Lock the clock on Android 6 or 7
 
@@ -34,6 +34,8 @@ adb -s SERIAL shell am start -n com.giblicious.colorclock.kitkat/com.giblicious.
 ```
 
 Enable **Child lock** in the clock's settings to protect its kiosk exit. Android 7 still offers the power menu. Color Clock blocks safe mode and third-party overlays while the kiosk is active. [Android lock task mode](https://developer.android.com/work/dpc/dedicated-devices/lock-task-mode)
+
+On Android 6 or later, Color Clock KitKat checks GitHub on startup and every six hours. It installs its `color-clock-kitkat-<versionCode>.apk` silently when set as device owner. **Device > Check for update** starts a check immediately.
 
 ## Continuous power
 

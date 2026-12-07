@@ -13,7 +13,7 @@
 
         <TextView
             style="@style/Settings.Title"
-            android:text="Color Clock"
+            android:text="@string/app_name"
             android:textSize="22sp" />
 
         <TextView

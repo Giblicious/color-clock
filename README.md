@@ -60,10 +60,10 @@ Color Clock comes in two forms:
 **You need:** an Android 8.0+ phone you can dedicate to this, a USB cable, and [`adb`](https://developer.android.com/tools/adb) on a computer.
 
 1. **Prepare the phone.** Factory-reset it, or remove every account from it. Android only allows a device owner app on a phone with no accounts. Then turn on **Developer options → USB debugging**.
-2. **Install the app** using the latest `color-clock-*.apk` from [Releases](../../releases/latest):
+2. **Install the app** using the regular APK from [Releases](../../releases/latest). Replace `VERSION_CODE` with the number in the file name:
 
    ```sh
-   adb install color-clock-*.apk
+   adb install color-clock-VERSION_CODE.apk
    ```
 
 3. **Make it the device owner.** This enables kiosk mode and silent updates:
@@ -144,7 +144,7 @@ tools/     Dev server and release script
 
 - **One display, two hosts.** The Android app shows the same page as the web version, bundled into the APK and running offline in a WebView. The app's own settings drive it.
 - **The gecko's world is the page.** `pet/clock.ts` turns the clock digits and the reminder into terrain the gecko can climb, using the real letter shapes. It also maps the schedule onto the gecko's day.
-- **Updates.** The app reads this repo's latest GitHub release. If there's a newer `color-clock-<versionCode>.apk`, it downloads it, checks the file against the release's SHA-256 digest, and installs it. As device owner that happens silently.
+- **Updates.** The app reads this repo's latest GitHub release and looks for its edition's APK. The regular app uses `color-clock-<versionCode>.apk` and Color Clock KitKat uses `color-clock-kitkat-<versionCode>.apk`. On Android 6 or later, device owners receive updates silently. The app checks the published SHA-256 when available, and Android verifies the update's signature.
 
 ## Development
 
@@ -162,7 +162,7 @@ npm run pet:build          # rebuild public/pet.js after changing pet/
 ### Building the app
 
 ```sh
-npm run android:build      # build a signed APK
+npm run android:build      # build both signed APKs into android/build/releases
 npm run android:release    # bump the version, build, and publish a GitHub release
 ```
 

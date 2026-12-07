@@ -3,6 +3,7 @@ package com.giblicious.colorclock;
 import android.app.PendingIntent;
 import android.content.Context;
 import android.content.Intent;
+import android.content.pm.PackageInfo;
 import android.content.pm.PackageInstaller;
 import android.os.Build;
 import android.util.Log;
@@ -22,22 +23,24 @@ import org.json.JSONArray;
 import org.json.JSONObject;
 
 /**
- * Installs new versions from the latest GitHub release. The release carries an APK named
- * {@code color-clock-<versionCode>.apk}. As device owner the install is silent; otherwise Android
- * asks once per update. Android itself rejects APKs not signed with this app's release key.
+ * Installs the APK for this edition from the latest GitHub release. Android verifies the
+ * signing key and can install without prompting when the app is device owner.
  */
-@android.annotation.TargetApi(26)
 final class Updater {
     private static final String TAG = "ColorClockUpdater";
     private static final String LATEST_RELEASE = "https://api.github.com/repos/Giblicious/color-clock/releases/latest";
-    private static final Pattern APK_NAME = Pattern.compile("^color-clock-(\\d+)\\.apk$");
+    private static final String APK_PREFIX = BuildConfig.KITKAT_BUILD ? "color-clock-kitkat-" : "color-clock-";
+    private static final Pattern APK_NAME = Pattern.compile("^" + APK_PREFIX + "(\\d+)\\.apk$");
     private static final AtomicBoolean running = new AtomicBoolean(false);
 
     private Updater() {}
 
     interface Listener { void onStatus(String message); }
 
+    static boolean canCheck() { return Build.VERSION.SDK_INT >= 23; }
+
     static void checkInBackground(Context context, Listener listener) {
+        if (!canCheck()) return;
         if (!running.compareAndSet(false, true)) return;
         Context app = context.getApplicationContext();
         new Thread(() -> {
@@ -59,24 +62,34 @@ final class Updater {
         int versionCode = 0;
         for (int i = 0; assets != null && i < assets.length(); i++) {
             JSONObject asset = assets.optJSONObject(i);
+            if (asset == null) continue;
             Matcher match = APK_NAME.matcher(asset.optString("name"));
             if (match.matches()) {
-                apk = asset;
-                versionCode = Integer.parseInt(match.group(1));
+                int candidate = Integer.parseInt(match.group(1));
+                if (candidate > versionCode) {
+                    apk = asset;
+                    versionCode = candidate;
+                }
             }
         }
-        if (apk == null) throw new IOException("latest release has no APK");
+        if (apk == null) return "No update published for this edition yet";
         if (versionCode <= BuildConfig.VERSION_CODE) return "Up to date";
 
         File file = new File(context.getCacheDir(), "update.apk");
-        String sha256 = download(apk.optString("browser_download_url"), file);
-        // GitHub publishes a digest for each asset; refuse a download that doesn't match it.
-        String expected = apk.optString("digest", "");
-        if (expected.startsWith("sha256:") && !expected.substring(7).equalsIgnoreCase(sha256)) {
+        try {
+            String sha256 = download(apk.optString("browser_download_url"), file);
+            String expected = apk.optString("digest", "");
+            if (expected.startsWith("sha256:") && !expected.substring(7).equalsIgnoreCase(sha256)) {
+                throw new IOException("downloaded APK does not match the published digest");
+            }
+            PackageInfo update = context.getPackageManager().getPackageArchiveInfo(file.getPath(), 0);
+            if (update == null || !context.getPackageName().equals(update.packageName) || update.versionCode != versionCode) {
+                throw new IOException("downloaded APK does not match this edition and version");
+            }
+            install(context, file);
+        } finally {
             file.delete();
-            throw new IOException("downloaded APK does not match the published digest");
         }
-        install(context, file);
         return "Installing " + release.optString("tag_name") + "…";
     }
 
@@ -102,6 +115,7 @@ final class Updater {
         }
     }
 
+    @android.annotation.TargetApi(23)
     private static void install(Context context, File apk) throws IOException {
         PackageInstaller installer = context.getPackageManager().getPackageInstaller();
         PackageInstaller.SessionParams params = new PackageInstaller.SessionParams(PackageInstaller.SessionParams.MODE_FULL_INSTALL);

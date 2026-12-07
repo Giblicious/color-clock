@@ -534,7 +534,7 @@ final class SettingsScreen {
 
     private void bindDevice() {
         View update = view.findViewById(R.id.check_update);
-        if (BuildConfig.KITKAT_BUILD) update.setVisibility(View.GONE);
+        if (!Updater.canCheck()) update.setVisibility(View.GONE);
         else update.setOnClickListener(v -> { host.checkForUpdate(); toast("Checking for updates…"); });
         Button release = view.findViewById(R.id.release_owner);
         release.setVisibility(Kiosk.isDeviceOwner(activity) ? View.VISIBLE : View.INVISIBLE);
