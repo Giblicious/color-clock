@@ -191,7 +191,7 @@ final class SettingsScreen {
         view.findViewById(R.id.nap_less).setOnClickListener(v -> { tap(v); napMinutes = Math.max(NAP_MIN, napMinutes - NAP_STEP); refreshNap(); });
         view.findViewById(R.id.nap_more).setOnClickListener(v -> { tap(v); napMinutes = Math.min(NAP_MAX, napMinutes + NAP_STEP); refreshNap(); });
         view.findViewById(R.id.nap_start_length).setOnClickListener(v -> startNap(System.currentTimeMillis() + napMinutes * 60_000L, napMinutes));
-        view.findViewById(R.id.nap_wake_time).setOnClickListener(v -> SystemBars.show(new TimePickerDialog(activity, R.style.Theme_ColorClock_Dialog, (picker, hour, minute) -> {
+        view.findViewById(R.id.nap_wake_time).setOnClickListener(v -> SystemBars.show(new TimePickerDialog(activity, timePickerTheme(), (picker, hour, minute) -> {
             wakeMinutes = hour * 60 + minute;
             refreshNap();
         }, wakeMinutes / 60, wakeMinutes % 60, DateFormat.is24HourFormat(activity))));
@@ -455,11 +455,17 @@ final class SettingsScreen {
 
     private void pickTime(View card, boolean day) {
         int minutes = Settings.minutes(day ? draft.dayStart : draft.nightStart);
-        SystemBars.show(new TimePickerDialog(activity, R.style.Theme_ColorClock_Dialog, (picker, hour, minute) -> {
+        SystemBars.show(new TimePickerDialog(activity, timePickerTheme(), (picker, hour, minute) -> {
             String value = String.format(Locale.US, "%02d:%02d", hour, minute);
             if (day) draft.dayStart = value; else draft.nightStart = value;
             paintPeriod(card, day);
         }, minutes / 60, minutes % 60, DateFormat.is24HourFormat(activity)));
+    }
+
+    private int timePickerTheme() {
+        // The radial picker renders blank on the Galaxy S III with LineageOS 14.1.
+        return BuildConfig.KITKAT_BUILD && Build.VERSION.SDK_INT >= 21
+                ? R.style.Theme_ColorClock_SpinnerTimePicker : R.style.Theme_ColorClock_Dialog;
     }
 
     // --- Display ---

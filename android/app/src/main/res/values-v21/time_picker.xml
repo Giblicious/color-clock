@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.ColorClock.SpinnerTimePicker" parent="Theme.ColorClock.Dialog">
+        <item name="android:timePickerStyle">@style/Widget.ColorClock.SpinnerTimePicker</item>
+    </style>
+
+    <style name="Widget.ColorClock.SpinnerTimePicker" parent="@android:style/Widget.Material.TimePicker">
+        <item name="android:timePickerMode">spinner</item>
+    </style>
+</resources>
