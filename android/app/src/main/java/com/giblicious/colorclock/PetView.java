@@ -21,6 +21,7 @@ import org.json.JSONObject;
  * https origin so its ES modules load; settings are pushed in from the app.
  */
 @SuppressLint("ViewConstructor")
+@android.annotation.TargetApi(26)
 final class PetView extends WebView {
     private static final String HOST = "appassets.androidplatform.net";
     private static final String PAGE = "https://" + HOST + "/index.html?embed=1";

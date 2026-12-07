@@ -26,6 +26,7 @@ import org.json.JSONObject;
  * {@code color-clock-<versionCode>.apk}. As device owner the install is silent; otherwise Android
  * asks once per update. Android itself rejects APKs not signed with this app's release key.
  */
+@android.annotation.TargetApi(26)
 final class Updater {
     private static final String TAG = "ColorClockUpdater";
     private static final String LATEST_RELEASE = "https://api.github.com/repos/Giblicious/color-clock/releases/latest";

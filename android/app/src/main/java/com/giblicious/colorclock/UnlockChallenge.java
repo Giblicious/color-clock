@@ -51,7 +51,7 @@ final class UnlockChallenge extends FrameLayout {
         super(context);
         this.listener = listener;
         density = getResources().getDisplayMetrics().density;
-        setBackgroundColor(getResources().getColor(R.color.screen, null));
+        setBackgroundColor(getResources().getColor(R.color.screen));
         setClickable(true);
 
         LinearLayout columns = new LinearLayout(context);
@@ -65,15 +65,17 @@ final class UnlockChallenge extends FrameLayout {
 
         ImageView lock = new ImageView(context);
         lock.setImageResource(R.drawable.ic_lock);
-        lock.setColorFilter(getResources().getColor(R.color.text_muted, null));
+        lock.setColorFilter(getResources().getColor(R.color.text_muted));
         prompt.addView(lock, new LinearLayout.LayoutParams(dp(30), dp(30)));
 
         prompt.addView(text(context, "Type this code", 16, R.color.text_muted), margins(0, 10));
 
         shown = text(context, "", 40, R.color.text);
         shown.setTypeface(android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.NORMAL));
-        shown.setFontFeatureSettings("tnum");
-        shown.setLetterSpacing(0.3f);
+        if (android.os.Build.VERSION.SDK_INT >= 21) {
+            shown.setFontFeatureSettings("tnum");
+            shown.setLetterSpacing(0.3f);
+        }
         prompt.addView(shown, margins(0, 6));
 
         LinearLayout dotRow = new LinearLayout(context);
@@ -88,10 +90,11 @@ final class UnlockChallenge extends FrameLayout {
         error = text(context, "", 14, R.color.danger);
         prompt.addView(error, margins(0, 14));
 
-        Button cancel = new Button(context, null, 0, R.style.Settings_Button);
+        Button cancel = android.os.Build.VERSION.SDK_INT >= 21
+                ? new Button(context, null, 0, R.style.Settings_Button) : new Button(context);
         cancel.setText("Cancel");
         cancel.setBackgroundResource(R.drawable.bg_button_ghost);
-        cancel.setTextColor(getResources().getColor(R.color.text_muted, null));
+        cancel.setTextColor(getResources().getColor(R.color.text_muted));
         cancel.setOnClickListener(v -> close());
         prompt.addView(cancel, margins(0, 6));
 
@@ -129,7 +132,7 @@ final class UnlockChallenge extends FrameLayout {
         if (label.equals("⌫")) {
             ImageButton back = new ImageButton(context);
             back.setImageResource(R.drawable.ic_backspace);
-            back.setColorFilter(getResources().getColor(R.color.text_muted, null));
+            back.setColorFilter(getResources().getColor(R.color.text_muted));
             back.setBackgroundResource(R.drawable.bg_button_ghost);
             back.setContentDescription("Delete");
             back.setOnClickListener(v -> {
@@ -214,7 +217,7 @@ final class UnlockChallenge extends FrameLayout {
         TextView view = new TextView(context);
         view.setText(value);
         view.setTextSize(sp);
-        view.setTextColor(getResources().getColor(color, null));
+        view.setTextColor(getResources().getColor(color));
         view.setGravity(Gravity.CENTER);
         return view;
     }

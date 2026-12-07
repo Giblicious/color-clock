@@ -1,14 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <style name="Theme.ColorClock" parent="@android:style/Theme.DeviceDefault.NoActionBar.Fullscreen">
         <item name="android:windowBackground">@android:color/black</item>
-        <item name="android:windowLayoutInDisplayCutoutMode">shortEdges</item>
-        <item name="android:colorAccent">@color/accent</item>
+        <item name="android:windowLayoutInDisplayCutoutMode" tools:targetApi="28">shortEdges</item>
+        <item name="android:colorAccent" tools:targetApi="21">@color/accent</item>
     </style>
 
-    <style name="Theme.ColorClock.Dialog" parent="@android:style/Theme.DeviceDefault.Dialog.Alert">
-        <item name="android:colorAccent">@color/accent</item>
-    </style>
+    <style name="Theme.ColorClock.Dialog" parent="@android:style/Theme.DeviceDefault.Dialog" />
 
     <!-- Full-screen settings, sized for an 800x360dp landscape phone. -->
     <style name="Settings" />
@@ -55,7 +53,7 @@
         <item name="android:textSize">15sp</item>
         <item name="android:textAllCaps">false</item>
         <item name="android:fontFamily">sans-serif-medium</item>
-        <item name="android:stateListAnimator">@null</item>
+        <item name="android:stateListAnimator" tools:targetApi="21">@null</item>
         <item name="android:paddingStart">20dp</item>
         <item name="android:paddingEnd">20dp</item>
     </style>

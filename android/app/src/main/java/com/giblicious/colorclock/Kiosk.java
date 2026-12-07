@@ -8,6 +8,7 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
 import android.content.pm.PackageManager;
+import android.os.Build;
 import android.provider.Settings;
 
 /**
@@ -23,17 +24,23 @@ final class Kiosk {
     /** The clock's entry as a home screen; switched on only while the kiosk is. */
     static ComponentName home(Context context) { return new ComponentName(context, "com.giblicious.colorclock.Home"); }
 
-    static DevicePolicyManager dpm(Context context) { return context.getSystemService(DevicePolicyManager.class); }
+    private static DevicePolicyManager dpm(Context context) {
+        return (DevicePolicyManager) context.getSystemService(Context.DEVICE_POLICY_SERVICE);
+    }
 
-    static boolean isDeviceOwner(Context context) { return dpm(context).isDeviceOwnerApp(context.getPackageName()); }
+    static boolean isDeviceOwner(Context context) {
+        return !BuildConfig.KITKAT_BUILD && Build.VERSION.SDK_INT >= 26
+                && dpm(context).isDeviceOwnerApp(context.getPackageName());
+    }
 
     static boolean isLocked(Context context) {
-        return context.getSystemService(ActivityManager.class).getLockTaskModeState() != ActivityManager.LOCK_TASK_MODE_NONE;
+        return !BuildConfig.KITKAT_BUILD && Build.VERSION.SDK_INT >= 26
+                && context.getSystemService(ActivityManager.class).getLockTaskModeState() != ActivityManager.LOCK_TASK_MODE_NONE;
     }
 
     /** Applies the standing device-owner policies. Safe to call repeatedly. */
     static void applyPolicies(Context context) {
-        if (!isDeviceOwner(context)) return;
+        if (Build.VERSION.SDK_INT < 26 || !isDeviceOwner(context)) return;
         DevicePolicyManager dpm = dpm(context);
         ComponentName admin = admin(context);
         Prefs prefs = new Prefs(context);
@@ -41,7 +48,9 @@ final class Kiosk {
         // opens while allowed. So with the kiosk off it must not be allowed, or opening it locks it.
         dpm.setLockTaskPackages(admin, prefs.kioskWanted() ? new String[] {context.getPackageName()} : new String[0]);
         // Keep the power menu so the phone can be restarted by hand, except under child lock.
-        dpm.setLockTaskFeatures(admin, prefs.childLock() ? DevicePolicyManager.LOCK_TASK_FEATURE_NONE : DevicePolicyManager.LOCK_TASK_FEATURE_GLOBAL_ACTIONS);
+        if (Build.VERSION.SDK_INT >= 28) {
+            dpm.setLockTaskFeatures(admin, prefs.childLock() ? DevicePolicyManager.LOCK_TASK_FEATURE_NONE : DevicePolicyManager.LOCK_TASK_FEATURE_GLOBAL_ACTIONS);
+        }
         if (prefs.kioskWanted()) {
             String stayOn = String.valueOf(android.os.BatteryManager.BATTERY_PLUGGED_AC
                     | android.os.BatteryManager.BATTERY_PLUGGED_USB
@@ -51,7 +60,7 @@ final class Kiosk {
     }
 
     static void lock(Activity activity) {
-        if (!isDeviceOwner(activity)) return;
+        if (Build.VERSION.SDK_INT < 26 || !isDeviceOwner(activity)) return;
         DevicePolicyManager dpm = dpm(activity);
         ComponentName admin = admin(activity);
         applyPolicies(activity);
@@ -68,9 +77,9 @@ final class Kiosk {
     }
 
     static void unlock(Activity activity) {
-        if (isLocked(activity)) activity.stopLockTask();
+        if (Build.VERSION.SDK_INT >= 26 && isLocked(activity)) activity.stopLockTask();
         setHome(activity, false);
-        if (!isDeviceOwner(activity)) return;
+        if (Build.VERSION.SDK_INT < 26 || !isDeviceOwner(activity)) return;
         DevicePolicyManager dpm = dpm(activity);
         ComponentName admin = admin(activity);
         dpm.clearPackagePersistentPreferredActivities(admin, activity.getPackageName());

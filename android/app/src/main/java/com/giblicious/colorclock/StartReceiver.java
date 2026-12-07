@@ -11,7 +11,9 @@ import android.content.Intent;
 public class StartReceiver extends BroadcastReceiver {
     @Override
     public void onReceive(Context context, Intent intent) {
-        if (!new Prefs(context).kioskWanted() || !Kiosk.isDeviceOwner(context)) return;
+        String action = intent.getAction();
+        if (!Intent.ACTION_BOOT_COMPLETED.equals(action) && !Intent.ACTION_MY_PACKAGE_REPLACED.equals(action)) return;
+        if (!new Prefs(context).kioskWanted() || (!BuildConfig.KITKAT_BUILD && !Kiosk.isDeviceOwner(context))) return;
         context.startActivity(new Intent(context, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
     }
 }

@@ -1,6 +1,6 @@
 # Galaxy S III setup
 
-Color Clock needs Android 8.0 (API 26) or later. Check **Settings > About device** for the exact model and Android version. Galaxy S III variants use different firmware. The last official LineageOS branches for the GT-I9300 and GT-I9305 were 14.1 (Android 7.1), below the app's minimum. The similarly named GT-I9300I (S III Neo) had an Android 11 branch. A newer ROM needs to match the exact model. [GT-I9300](https://github.com/LineageOS/lineage_wiki/blob/main/_data/devices/i9300.yml) · [GT-I9305](https://github.com/LineageOS/lineage_wiki/blob/main/_data/devices/i9305.yml) · [GT-I9300I](https://github.com/LineageOS/lineage_wiki/blob/main/_data/devices/s3ve3gds.yml)
+The regular Color Clock APK needs Android 8.0 (API 26) or later. The KitKat build runs on Android 4.4 (API 19) and was tested on the Sprint SPH-L710. Check **Settings > About device** for the exact model and Android version. Galaxy S III variants use different firmware. The last official LineageOS branches for the GT-I9300 and GT-I9305 were 14.1 (Android 7.1), below the regular app's minimum. The similarly named GT-I9300I (S III Neo) had an Android 11 branch. A newer ROM needs to match the exact model. [GT-I9300](https://github.com/LineageOS/lineage_wiki/blob/main/_data/devices/i9300.yml) · [GT-I9305](https://github.com/LineageOS/lineage_wiki/blob/main/_data/devices/i9305.yml) · [GT-I9300I](https://github.com/LineageOS/lineage_wiki/blob/main/_data/devices/s3ve3gds.yml)
 
 With USB debugging enabled, confirm the handset before installing anything. Replace `SERIAL` with the Galaxy S III serial from the first command.
 
@@ -11,6 +11,18 @@ adb -s SERIAL shell getprop ro.build.version.sdk
 ```
 
 If the phone reports API 26 or later, use the [Android install steps](../README.md#install-on-a-phone). Keep `-s SERIAL` on the commands if you have another device connected. Verify that the clock starts after reboot and that the kiosk and child lock work on the phone.
+
+## Install on Android 4.4
+
+From `android/`, build with the regular local signing setup and the `kitkat` property:
+
+```sh
+./gradlew -Pkitkat :app:assembleRelease :app:lintRelease
+adb -s SERIAL install -r app/build/outputs/apk/release/app-release.apk
+adb -s SERIAL shell am start -n com.giblicious.colorclock.kitkat/com.giblicious.colorclock.MainActivity
+```
+
+On Windows use `gradlew.bat` in place of `./gradlew`. The KitKat APK has its own package ID and keeps the clock, schedule, nap timer, brightness controls, and settings child lock. **Device > Start at boot** controls automatic launch. The phone's hardware buttons still work. The gecko, device-owner lockdown, and automatic updates are available in the regular edition. Install KitKat updates manually using the same signing key. Check the phone's date and time before setting the schedule.
 
 ## Continuous power
 

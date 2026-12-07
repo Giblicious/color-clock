@@ -7,6 +7,7 @@
     <LinearLayout
         android:id="@+id/tile_clock"
         style="@style/Settings.Card"
+        android:orientation="vertical"
         android:layout_width="0dp"
         android:layout_height="match_parent"
         android:layout_marginEnd="8dp"
@@ -65,6 +66,7 @@
     <LinearLayout
         android:id="@+id/tile_status"
         style="@style/Settings.Card"
+        android:orientation="vertical"
         android:layout_width="0dp"
         android:layout_height="match_parent"
         android:layout_marginStart="8dp"
@@ -126,6 +128,7 @@
     <LinearLayout
         android:id="@+id/tile_pet"
         style="@style/Settings.Card"
+        android:orientation="vertical"
         android:layout_width="0dp"
         android:layout_height="match_parent"
         android:layout_marginStart="8dp"

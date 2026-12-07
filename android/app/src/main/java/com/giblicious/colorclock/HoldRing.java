@@ -33,7 +33,7 @@ final class HoldRing extends View {
         arc.setStrokeCap(Paint.Cap.ROUND);
         arc.setColor(Color.WHITE);
         fill.setColor(Color.argb(110, 0, 0, 0));
-        lock = context.getDrawable(R.drawable.ic_lock).mutate();
+        lock = context.getResources().getDrawable(R.drawable.ic_lock).mutate();
         setAlpha(0f);
     }
 

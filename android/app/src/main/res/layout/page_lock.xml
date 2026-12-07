@@ -99,6 +99,7 @@
                     android:layout_weight="1" />
 
                 <TextView
+                    android:id="@+id/lock_power_note"
                     style="@style/Settings.Body"
                     android:layout_width="match_parent"
                     android:text="The power menu is hidden while locked, so little hands can't switch the screen off either."

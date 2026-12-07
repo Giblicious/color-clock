@@ -7,6 +7,7 @@ file("../version.properties").withInputStream { versionProps.load(it) }
 def signingProps = new Properties()
 def signingFile = file("../signing/signing.properties")
 if (signingFile.exists()) signingFile.withInputStream { signingProps.load(it) }
+def kitkatBuild = providers.gradleProperty("kitkat").isPresent()
 
 android {
     namespace "com.giblicious.colorclock"
@@ -14,10 +15,15 @@ android {
 
     defaultConfig {
         applicationId "com.giblicious.colorclock"
-        minSdk 26
+        minSdk kitkatBuild ? 19 : 26
         targetSdk 35
+        buildConfigField "boolean", "KITKAT_BUILD", kitkatBuild.toString()
         versionCode versionProps.getProperty("versionCode").toInteger()
         versionName versionProps.getProperty("versionName")
+        if (kitkatBuild) {
+            applicationIdSuffix ".kitkat"
+            versionNameSuffix "-kitkat"
+        }
     }
 
     signingConfigs {

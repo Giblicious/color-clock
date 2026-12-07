@@ -120,13 +120,18 @@ public class MainActivity extends Activity {
         settingsScreen = new SettingsScreen(this, root, new ScreenHost());
 
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
-        setShowWhenLocked(true);
-        setTurnScreenOn(true);
+        if (Build.VERSION.SDK_INT >= 27) {
+            setShowWhenLocked(true);
+            setTurnScreenOn(true);
+        } else {
+            getWindow().addFlags(WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED
+                    | WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON);
+        }
         Kiosk.applyPolicies(this);
         watchSystemBars();
 
         // Check for an update shortly after launch (giving Wi-Fi time to connect), then every 6 hours.
-        handler.postDelayed(scheduledUpdateCheck, 30_000);
+        if (!BuildConfig.KITKAT_BUILD) handler.postDelayed(scheduledUpdateCheck, 30_000);
     }
 
     @Override
@@ -167,7 +172,7 @@ public class MainActivity extends Activity {
     @Override
     public void onBackPressed() {
         if (settingsScreen.isOpen()) settingsScreen.close();
-        else if (!Kiosk.isLocked(this)) super.onBackPressed();
+        else if (!Kiosk.isLocked(this) && (!BuildConfig.KITKAT_BUILD || !prefs.childLock())) super.onBackPressed();
     }
 
     private void render() {
@@ -277,6 +282,7 @@ public class MainActivity extends Activity {
      * handling (gear, child lock) and the pet.
      */
     private void syncPetView(FrameLayout root) {
+        if (BuildConfig.KITKAT_BUILD) return;
         if (settings.pet && petView == null) {
             petView = new PetView(this, settings, prefs.napUntil());
             petView.setOnTouchListener((v, event) -> { onScreenTouch(event); return false; });
@@ -343,11 +349,13 @@ public class MainActivity extends Activity {
 
     private void setKiosk(boolean locked) {
         prefs.setKioskWanted(locked);
+        if (BuildConfig.KITKAT_BUILD) return;
         if (locked) lockKiosk(); else Kiosk.unlock(this);
     }
 
     /** Checks GitHub for a newer release; {@code fromUser} shows the result as a toast. */
     private void checkForUpdate(boolean fromUser) {
+        if (BuildConfig.KITKAT_BUILD) return;
         Updater.checkInBackground(this, message -> {
             updateStatus = message;
             prefs.setLastUpdateCheck(System.currentTimeMillis());
@@ -366,7 +374,8 @@ public class MainActivity extends Activity {
     }
 
     private static boolean charging(Intent battery) {
-        return battery != null && battery.getIntExtra(BatteryManager.EXTRA_PLUGGED, 0) != 0;
+        return battery != null && battery.getIntExtra(BatteryManager.EXTRA_STATUS, -1)
+                == BatteryManager.BATTERY_STATUS_CHARGING;
     }
 
     // --- on-screen settings ---
@@ -419,6 +428,8 @@ public class MainActivity extends Activity {
 
         @Override
         public boolean childLock() { return prefs.childLock(); }
+        @Override
+        public boolean startsOnBoot() { return prefs.kioskWanted(); }
 
         @Override
         public long napUntil() { return prefs.napUntil(); }
@@ -443,13 +454,15 @@ public class MainActivity extends Activity {
         @Override
         public String deviceFacts() {
             Intent battery = batteryState();
-            String kiosk = Kiosk.isDeviceOwner(MainActivity.this) ? (Kiosk.isLocked(MainActivity.this) ? "Kiosk locked" : "Kiosk unlocked") : "Not device owner";
+            String kiosk = BuildConfig.KITKAT_BUILD ? "Android 4.4 edition"
+                    : Kiosk.isDeviceOwner(MainActivity.this) ? (Kiosk.isLocked(MainActivity.this) ? "Kiosk locked" : "Kiosk unlocked") : "Not device owner";
             return "Version " + BuildConfig.VERSION_NAME + "\n" + kiosk + "\n"
                     + "Battery " + batteryLevel(battery) + "%" + (charging(battery) ? " · charging" : "");
         }
 
         @Override
         public String updateInfo() {
+            if (BuildConfig.KITKAT_BUILD) return "Updates are installed manually.";
             long last = prefs.lastUpdateCheck();
             String checked = last == 0 ? "Not checked yet"
                     : "Last checked " + DateUtils.getRelativeTimeSpanString(last, System.currentTimeMillis(), DateUtils.MINUTE_IN_MILLIS);

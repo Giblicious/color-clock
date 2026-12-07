@@ -2,11 +2,13 @@ package com.giblicious.colorclock;
 
 import android.app.Activity;
 import android.app.TimePickerDialog;
+import android.content.Context;
 import android.content.res.ColorStateList;
 import android.graphics.Color;
 import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
 import android.graphics.drawable.LayerDrawable;
+import android.os.Build;
 import android.text.Editable;
 import android.text.TextWatcher;
 import android.text.format.DateFormat;
@@ -47,6 +49,7 @@ final class SettingsScreen {
         String deviceFacts();
         String updateInfo();
         boolean childLock();
+        boolean startsOnBoot();
         /** When the running nap ends (epoch ms), or 0 with none. */
         long napUntil();
         /** The nap length chosen last time, in minutes. */
@@ -140,7 +143,10 @@ final class SettingsScreen {
         ((TextView) view.findViewById(R.id.update_info)).setText(host.updateInfo());
         Button kiosk = view.findViewById(R.id.kiosk);
         kiosk.setOnLongClickListener(null);
-        if (!Kiosk.isDeviceOwner(activity)) {
+        if (BuildConfig.KITKAT_BUILD) {
+            kiosk.setText(host.startsOnBoot() ? "Start at boot: On" : "Start at boot: Off");
+            kiosk.setOnClickListener(v -> { host.setKiosk(!host.startsOnBoot()); refreshStatus(); });
+        } else if (!Kiosk.isDeviceOwner(activity)) {
             kiosk.setText("Kiosk needs device owner");
             kiosk.setEnabled(false);
         } else if (Kiosk.isLocked(activity)) {
@@ -165,7 +171,7 @@ final class SettingsScreen {
         for (int i = 0; i < tabs.length; i++) {
             TextView label = view.findViewById(tabs[i]);
             label.setSelected(i == index);
-            label.setTextColor(activity.getColor(i == index ? R.color.text : R.color.text_muted));
+            label.setTextColor(activity.getResources().getColor(i == index ? R.color.text : R.color.text_muted));
             view.findViewById(pages[i]).setVisibility(i == index ? View.VISIBLE : View.GONE);
         }
         hideKeyboard(view);
@@ -406,13 +412,15 @@ final class SettingsScreen {
         current.setStroke(dp(2), ink);
         card.findViewById(R.id.custom_swatch).setBackground(current);
 
-        ColorStateList inkTint = ColorStateList.valueOf(ink);
-        for (int id : new int[] {R.id.hue, R.id.shade, R.id.brightness}) {
-            SeekBar bar = card.findViewById(id);
-            bar.setThumbTintList(inkTint);
-            if (id == R.id.brightness) {
-                bar.setProgressTintList(inkTint);
-                bar.setProgressBackgroundTintList(ColorStateList.valueOf(Color.argb(80, Color.red(ink), Color.green(ink), Color.blue(ink))));
+        if (Build.VERSION.SDK_INT >= 21) {
+            ColorStateList inkTint = ColorStateList.valueOf(ink);
+            for (int id : new int[] {R.id.hue, R.id.shade, R.id.brightness}) {
+                SeekBar bar = card.findViewById(id);
+                bar.setThumbTintList(inkTint);
+                if (id == R.id.brightness) {
+                    bar.setProgressTintList(inkTint);
+                    bar.setProgressBackgroundTintList(ColorStateList.valueOf(Color.argb(80, Color.red(ink), Color.green(ink), Color.blue(ink))));
+                }
             }
         }
         ((ImageView) card.findViewById(R.id.sun)).setColorFilter(ink);
@@ -459,7 +467,9 @@ final class SettingsScreen {
     private void bindDisplay() {
         view.findViewById(R.id.tile_clock).setOnClickListener(v -> { draft.showTime = !draft.showTime; tap(v); refreshDisplay(); });
         view.findViewById(R.id.tile_status).setOnClickListener(v -> { draft.showStatus = !draft.showStatus; tap(v); refreshDisplay(); });
-        view.findViewById(R.id.tile_pet).setOnClickListener(v -> { draft.pet = !draft.pet; tap(v); refreshDisplay(); });
+        View pet = view.findViewById(R.id.tile_pet);
+        if (BuildConfig.KITKAT_BUILD) pet.setVisibility(View.GONE);
+        else pet.setOnClickListener(v -> { draft.pet = !draft.pet; tap(v); refreshDisplay(); });
         // Pixel art: scale it without smoothing.
         Drawable gecko = ((ImageView) view.findViewById(R.id.mini_pet_image)).getDrawable();
         if (gecko != null) gecko.setFilterBitmap(false);
@@ -494,12 +504,15 @@ final class SettingsScreen {
 
     private void bindLock() {
         view.findViewById(R.id.tile_lock).setOnClickListener(v -> { childLock = !childLock; tap(v); refreshLock(); });
+        if (BuildConfig.KITKAT_BUILD) {
+            ((TextView) view.findViewById(R.id.lock_power_note)).setText("The phone's hardware buttons still work.");
+        }
         refreshLock();
     }
 
     private void refreshLock() {
         paintToggle(view.findViewById(R.id.tile_lock), view.findViewById(R.id.check_lock), childLock);
-        ((ImageView) view.findViewById(R.id.lock_icon)).setColorFilter(activity.getColor(childLock ? R.color.accent : R.color.text_muted));
+        ((ImageView) view.findViewById(R.id.lock_icon)).setColorFilter(activity.getResources().getColor(childLock ? R.color.accent : R.color.text_muted));
         int day = Color.parseColor(draft.dayColor);
         view.findViewById(R.id.mini_lock).setBackground(rounded(day, 14));
         view.findViewById(R.id.mini_lock).setAlpha(childLock ? 1f : 0.35f);
@@ -514,7 +527,9 @@ final class SettingsScreen {
     // --- Device ---
 
     private void bindDevice() {
-        view.findViewById(R.id.check_update).setOnClickListener(v -> { host.checkForUpdate(); toast("Checking for updates…"); });
+        View update = view.findViewById(R.id.check_update);
+        if (BuildConfig.KITKAT_BUILD) update.setVisibility(View.GONE);
+        else update.setOnClickListener(v -> { host.checkForUpdate(); toast("Checking for updates…"); });
         Button release = view.findViewById(R.id.release_owner);
         release.setVisibility(Kiosk.isDeviceOwner(activity) ? View.VISIBLE : View.INVISIBLE);
         release.setOnClickListener(v -> toast("Press and hold to release"));
@@ -540,7 +555,7 @@ final class SettingsScreen {
             check.setImageResource(R.drawable.ic_check);
         } else {
             GradientDrawable ring = oval(Color.TRANSPARENT);
-            ring.setStroke(dp(2), activity.getColor(R.color.card_line));
+            ring.setStroke(dp(2), activity.getResources().getColor(R.color.card_line));
             check.setBackground(ring);
             check.setImageDrawable(null);
         }
@@ -585,7 +600,8 @@ final class SettingsScreen {
     }
 
     private void hideKeyboard(View any) {
-        activity.getSystemService(InputMethodManager.class).hideSoftInputFromWindow(any.getWindowToken(), 0);
+        InputMethodManager keyboard = (InputMethodManager) activity.getSystemService(Context.INPUT_METHOD_SERVICE);
+        keyboard.hideSoftInputFromWindow(any.getWindowToken(), 0);
     }
 
     private int dp(int value) { return Math.round(value * density); }

@@ -8,6 +8,7 @@ import android.graphics.Color;
 import android.graphics.Paint;
 import android.graphics.RectF;
 import android.graphics.Typeface;
+import android.os.Build;
 import android.view.View;
 import android.view.animation.DecelerateInterpolator;
 
@@ -41,8 +42,10 @@ final class ScreenView extends View {
         Typeface heavy = Typeface.create("sans-serif-black", Typeface.NORMAL);
         clockPaint.setTypeface(heavy);
         clockPaint.setTextAlign(Paint.Align.CENTER);
-        clockPaint.setFontFeatureSettings("tnum");
-        clockPaint.setLetterSpacing(-0.04f);
+        if (Build.VERSION.SDK_INT >= 21) {
+            clockPaint.setFontFeatureSettings("tnum");
+            clockPaint.setLetterSpacing(-0.04f);
+        }
         labelPaint.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
         labelPaint.setTextAlign(Paint.Align.CENTER);
         statusPaint.setTextAlign(Paint.Align.CENTER);
