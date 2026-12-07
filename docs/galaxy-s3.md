@@ -47,7 +47,7 @@ The Sprint SPH-L710 (`d2spr`) was checked on Samsung Android 4.4.2 with existing
 
 The app reapplied the temporary ceiling after Android finished starting. The clock setup uses a 60% ceiling and resumes charging below 50%. Charging was observed at 44% with those settings. Charging can start before the app loads at boot. The test verified the temporary cutoff over a computer's USB connection. The wall charger, powered-off charging, and long-term use remain unverified.
 
-The latest official LineageOS for this variant is Android 7.1. [LineageOS device information](https://lineageos.github.io/lineage_wiki/devices/d2spr/)
+On LineageOS 14.1 (Android 7.1.2), the charger stayed on when the app used `charging_enable`. Use `/sys/class/power_supply/battery/batt_slate_mode` on this ROM, with `0` to enable charging and `1` to pause it. With the 60% ceiling configured, the SMB347 register confirmed charging was off while plugged into a computer above the ceiling, including after reboot. Android may report USB power as disconnected while this switch pauses charging. Recharge below 50% on this ROM and operation with the wall charger remain unverified. [LineageOS device information](https://lineageos.github.io/lineage_wiki/devices/d2spr/)
 
 Samsung's setup instructions call for installing the battery before plugging in the charger. There is no validated battery-free power adapter for the SPH-L710 in this project. A battery-free conversion would need hands-on electrical verification by a qualified technician, including startup, continuous load, and recovery after a power interruption. [Samsung SPH-L710 user guide, Get Started, pp. 1-2](https://manualsfile.com/product/pksfbwc1zd.html)
 
