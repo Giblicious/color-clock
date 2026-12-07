@@ -20,7 +20,11 @@ Keep the Galaxy S III off unattended power until its battery condition and a sup
 
 ### Sprint SPH-L710
 
-The Sprint SPH-L710 (`d2spr`) was checked on Samsung Android 4.4.2. The system reports charge level and battery temperature over ADB. The kernel exposes a root-owned charging toggle, but no supported charge percentage limit was found. The latest official LineageOS for this variant is Android 7.1. [LineageOS device information](https://lineageos.github.io/lineage_wiki/devices/d2spr/)
+The Sprint SPH-L710 (`d2spr`) was checked on Samsung Android 4.4.2 with existing root access. [Battery Charge Limit](https://github.com/sriharshaarangi/BatteryChargeLimit) 1.1.1 can use `/sys/class/power_supply/battery/charging_enable` as its custom control file, with `1` to enable charging and `0` to pause it. In a USB bench test, the app paused charging at a temporary limit and the SMB347 charger status register confirmed that charging stopped. This adds a charge ceiling for battery wear. It depends on the app running and on the handset's existing battery protections. [SMB347 driver, charge status register](https://github.com/torvalds/linux/blob/master/drivers/power/supply/smb347-charger.c)
+
+The app reapplied the temporary ceiling after Android finished starting. Charging resumed after setting the final ceiling to 80%, with recharge below 75%. Charging can start before the app loads at boot. The test verified the cutoff over a computer's USB connection. The wall charger, powered-off charging, and long-term use remain unverified.
+
+The latest official LineageOS for this variant is Android 7.1. [LineageOS device information](https://lineageos.github.io/lineage_wiki/devices/d2spr/)
 
 Samsung's setup instructions call for installing the battery before plugging in the charger. There is no validated battery-free power adapter for the SPH-L710 in this project. A battery-free conversion would need hands-on electrical verification by a qualified technician, including startup, continuous load, and recovery after a power interruption. [Samsung SPH-L710 user guide, Get Started, pp. 1-2](https://manualsfile.com/product/pksfbwc1zd.html)
 
