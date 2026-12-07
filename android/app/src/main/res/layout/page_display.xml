@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Two toggle tiles; each shows a miniature of what it adds to the screen. -->
+<!-- Each toggle tile shows a miniature of what it adds to the screen. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent">
@@ -10,10 +10,10 @@
         android:orientation="vertical"
         android:layout_width="0dp"
         android:layout_height="match_parent"
-        android:layout_marginEnd="8dp"
         android:layout_weight="1"
         android:clickable="true"
-        android:focusable="true">
+        android:focusable="true"
+        android:padding="12dp">
 
         <FrameLayout
             android:id="@+id/mini_clock"
@@ -28,7 +28,8 @@
                 android:layout_gravity="center"
                 android:fontFamily="sans-serif-black"
                 android:fontFeatureSettings="tnum"
-                android:textSize="40sp" />
+                android:maxLines="1"
+                android:textSize="26sp" />
         </FrameLayout>
 
         <LinearLayout
@@ -54,11 +55,11 @@
 
             <ImageView
                 android:id="@+id/check_clock"
-                android:layout_width="32dp"
-                android:layout_height="32dp"
+                android:layout_width="24dp"
+                android:layout_height="24dp"
                 android:background="@drawable/bg_check"
                 android:contentDescription="On"
-                android:padding="6dp"
+                android:padding="4dp"
                 android:src="@drawable/ic_check" />
         </LinearLayout>
     </LinearLayout>
@@ -72,7 +73,8 @@
         android:layout_marginStart="8dp"
         android:layout_weight="1"
         android:clickable="true"
-        android:focusable="true">
+        android:focusable="true"
+        android:padding="12dp">
 
         <FrameLayout
             android:id="@+id/mini_status"
@@ -116,11 +118,78 @@
 
             <ImageView
                 android:id="@+id/check_status"
-                android:layout_width="32dp"
-                android:layout_height="32dp"
+                android:layout_width="24dp"
+                android:layout_height="24dp"
                 android:background="@drawable/bg_check"
                 android:contentDescription="On"
-                android:padding="6dp"
+                android:padding="4dp"
+                android:src="@drawable/ic_check" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/tile_battery"
+        style="@style/Settings.Card"
+        android:orientation="vertical"
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_marginStart="8dp"
+        android:layout_weight="1"
+        android:clickable="true"
+        android:focusable="true"
+        android:padding="12dp">
+
+        <FrameLayout
+            android:id="@+id/mini_battery"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:importantForAccessibility="noHideDescendants">
+
+            <TextView
+                android:id="@+id/mini_battery_text"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="bottom|center_horizontal"
+                android:layout_marginBottom="8dp"
+                android:background="@drawable/bg_chip"
+                android:paddingStart="8dp"
+                android:paddingEnd="8dp"
+                android:paddingTop="2dp"
+                android:paddingBottom="2dp"
+                android:text="Charging · 58%"
+                android:textColor="#E4E4E4"
+                android:textSize="11sp" />
+        </FrameLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:gravity="center_vertical">
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    style="@style/Settings.Title"
+                    android:text="Battery" />
+
+                <TextView
+                    style="@style/Settings.Body"
+                    android:text="Charge and warnings" />
+            </LinearLayout>
+
+            <ImageView
+                android:id="@+id/check_battery"
+                android:layout_width="24dp"
+                android:layout_height="24dp"
+                android:background="@drawable/bg_check"
+                android:importantForAccessibility="no"
+                android:padding="4dp"
                 android:src="@drawable/ic_check" />
         </LinearLayout>
     </LinearLayout>
@@ -134,7 +203,8 @@
         android:layout_marginStart="8dp"
         android:layout_weight="1"
         android:clickable="true"
-        android:focusable="true">
+        android:focusable="true"
+        android:padding="12dp">
 
         <FrameLayout
             android:id="@+id/mini_pet"
@@ -177,11 +247,11 @@
 
             <ImageView
                 android:id="@+id/check_pet"
-                android:layout_width="32dp"
-                android:layout_height="32dp"
+                android:layout_width="24dp"
+                android:layout_height="24dp"
                 android:background="@drawable/bg_check"
                 android:contentDescription="On"
-                android:padding="6dp"
+                android:padding="4dp"
                 android:src="@drawable/ic_check" />
         </LinearLayout>
     </LinearLayout>

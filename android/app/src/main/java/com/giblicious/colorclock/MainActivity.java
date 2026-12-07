@@ -2,10 +2,12 @@ package com.giblicious.colorclock;
 
 import android.app.Activity;
 import android.app.AlertDialog;
+import android.content.BroadcastReceiver;
+import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
 import android.graphics.Color;
-import android.os.BatteryManager;
+import android.graphics.drawable.GradientDrawable;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
@@ -55,6 +57,13 @@ public class MainActivity extends Activity {
     private final Runnable hideGear = () -> this.gear.animate().alpha(0f).setDuration(500).withEndAction(() -> this.gear.setVisibility(View.GONE));
     private final Runnable rehideBars = this::hideSystemBars;
     private final Runnable hideLockHint = () -> this.lockHint.animate().alpha(0f).setDuration(400);
+    private final BroadcastReceiver batteryReceiver = new BroadcastReceiver() {
+        @Override
+        public void onReceive(Context context, Intent intent) {
+            battery = BatteryStatus.from(intent);
+            renderBattery();
+        }
+    };
 
     private Prefs prefs;
     private Settings settings;
@@ -65,6 +74,8 @@ public class MainActivity extends Activity {
     private SettingsScreen settingsScreen;
     private HoldRing holdRing;
     private TextView lockHint;
+    private TextView batteryChip;
+    private BatteryStatus battery;
     private float previewBrightness = -1;
     private float appliedBrightness = -1;
     private int appliedDrift = -1;
@@ -86,6 +97,23 @@ public class MainActivity extends Activity {
         screen.setOnTouchListener((v, event) -> onScreenTouch(event));
         root.addView(screen);
         syncPetView(root);
+
+        batteryChip = new TextView(this);
+        batteryChip.setTextSize(12);
+        batteryChip.setGravity(Gravity.CENTER);
+        batteryChip.setSingleLine();
+        batteryChip.setIncludeFontPadding(false);
+        GradientDrawable batteryBackground = new GradientDrawable();
+        batteryBackground.setColor(0xA6000000);
+        batteryBackground.setCornerRadius(dp(12));
+        batteryChip.setBackground(batteryBackground);
+        batteryChip.setPadding(dp(9), 0, dp(9), 0);
+        batteryChip.setVisibility(View.GONE);
+        FrameLayout.LayoutParams batteryParams = new FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.WRAP_CONTENT, dp(18),
+                Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL);
+        batteryParams.bottomMargin = dp(2);
+        root.addView(batteryChip, batteryParams);
 
         ImageView gearButton = new ImageView(this);
         gearButton.setImageResource(R.drawable.ic_settings);
@@ -132,6 +160,20 @@ public class MainActivity extends Activity {
 
         // Check for an update shortly after launch (giving Wi-Fi time to connect), then every 6 hours.
         if (Updater.canCheck()) handler.postDelayed(scheduledUpdateCheck, 30_000);
+    }
+
+    @Override
+    protected void onStart() {
+        super.onStart();
+        // ACTION_BATTERY_CHANGED is a protected system broadcast with a sticky initial value.
+        battery = BatteryStatus.from(registerReceiver(batteryReceiver, new IntentFilter(Intent.ACTION_BATTERY_CHANGED)));
+        renderBattery();
+    }
+
+    @Override
+    protected void onStop() {
+        unregisterReceiver(batteryReceiver);
+        super.onStop();
     }
 
     @Override
@@ -198,6 +240,7 @@ public class MainActivity extends Activity {
         int drift = now.get(Calendar.MINUTE) % DRIFT.length;
         if (drift != appliedDrift) {
             screen.shift(DRIFT[drift][0], DRIFT[drift][1]);
+            batteryChip.setTranslationX(DRIFT[drift][0] * getResources().getDisplayMetrics().density);
             appliedDrift = drift;
         }
 
@@ -366,16 +409,13 @@ public class MainActivity extends Activity {
         });
     }
 
-    private Intent batteryState() { return registerReceiver(null, new IntentFilter(Intent.ACTION_BATTERY_CHANGED)); }
-
-    private static int batteryLevel(Intent battery) {
-        if (battery == null) return -1;
-        return battery.getIntExtra(BatteryManager.EXTRA_LEVEL, -1) * 100 / Math.max(1, battery.getIntExtra(BatteryManager.EXTRA_SCALE, 100));
-    }
-
-    private static boolean charging(Intent battery) {
-        return battery != null && battery.getIntExtra(BatteryManager.EXTRA_STATUS, -1)
-                == BatteryManager.BATTERY_STATUS_CHARGING;
+    private void renderBattery() {
+        boolean visible = settings.showBattery && battery != null;
+        batteryChip.setVisibility(visible ? View.VISIBLE : View.GONE);
+        if (visible) {
+            batteryChip.setText(battery.label());
+            batteryChip.setTextColor(battery.hasWarning() ? 0xFFFFDB99 : 0xFFE4E4E4);
+        }
     }
 
     // --- on-screen settings ---
@@ -388,6 +428,7 @@ public class MainActivity extends Activity {
             settings = saved;
             syncPetView((FrameLayout) screen.getParent());
             prefs.saveSettings(saved);
+            renderBattery();
             render();
             Toast.makeText(MainActivity.this, "Saved", Toast.LENGTH_SHORT).show();
         }
@@ -453,11 +494,10 @@ public class MainActivity extends Activity {
 
         @Override
         public String deviceFacts() {
-            Intent battery = batteryState();
             String kiosk = !Kiosk.supportsLockTask() ? "Settings lock only"
                     : Kiosk.isDeviceOwner(MainActivity.this) ? (Kiosk.isLocked(MainActivity.this) ? "Kiosk locked" : "Kiosk unlocked") : "Not device owner";
             return "Version " + BuildConfig.VERSION_NAME + "\n" + kiosk + "\n"
-                    + "Battery " + batteryLevel(battery) + "%" + (charging(battery) ? " · charging" : "");
+                    + (battery == null ? "Battery unavailable" : battery.label());
         }
 
         @Override

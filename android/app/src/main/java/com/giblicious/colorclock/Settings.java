@@ -16,6 +16,7 @@ final class Settings {
     String nightColor = "#dc2626";
     boolean showStatus = false;
     boolean showTime = false;
+    boolean showBattery = false;
     boolean pet = true;
     int dayBrightness = 100;
     int nightBrightness = 100;
@@ -33,6 +34,7 @@ final class Settings {
             settings.nightColor = color(object.optString("nightColor"), settings.nightColor);
             settings.showStatus = object.optBoolean("showStatus", settings.showStatus);
             settings.showTime = object.optBoolean("showTime", settings.showTime);
+            settings.showBattery = object.optBoolean("showBattery", settings.showBattery);
             settings.pet = object.optBoolean("pet", settings.pet);
             settings.dayBrightness = brightness(object.optInt("dayBrightness", settings.dayBrightness));
             settings.nightBrightness = brightness(object.optInt("nightBrightness", settings.nightBrightness));
@@ -53,6 +55,7 @@ final class Settings {
                     .put("nightColor", nightColor)
                     .put("showStatus", showStatus)
                     .put("showTime", showTime)
+                    .put("showBattery", showBattery)
                     .put("pet", pet)
                     .put("dayBrightness", dayBrightness)
                     .put("nightBrightness", nightBrightness)

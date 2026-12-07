@@ -474,6 +474,7 @@ final class SettingsScreen {
     private void bindDisplay() {
         view.findViewById(R.id.tile_clock).setOnClickListener(v -> { draft.showTime = !draft.showTime; tap(v); refreshDisplay(); });
         view.findViewById(R.id.tile_status).setOnClickListener(v -> { draft.showStatus = !draft.showStatus; tap(v); refreshDisplay(); });
+        view.findViewById(R.id.tile_battery).setOnClickListener(v -> { draft.showBattery = !draft.showBattery; tap(v); refreshDisplay(); });
         View pet = view.findViewById(R.id.tile_pet);
         if (BuildConfig.KITKAT_BUILD) pet.setVisibility(View.GONE);
         else pet.setOnClickListener(v -> { draft.pet = !draft.pet; tap(v); refreshDisplay(); });
@@ -495,13 +496,16 @@ final class SettingsScreen {
         View miniStatus = view.findViewById(R.id.mini_status);
         miniStatus.setBackground(rounded(night, 14));
         TextView status = view.findViewById(R.id.mini_status_text);
-        status.setText("Night · changes " + formatTime(draft.dayStart));
+        status.setText("Night · " + formatTime(draft.dayStart));
         status.setTextColor(ScreenView.isLight(night) ? Color.BLACK : Color.WHITE);
         status.setBackground(rounded(ScreenView.isLight(night) ? Color.argb(28, 0, 0, 0) : Color.argb(64, 0, 0, 0), 999));
         status.setAlpha(draft.showStatus ? 1f : 0.25f);
 
         paintToggle(view.findViewById(R.id.tile_clock), view.findViewById(R.id.check_clock), draft.showTime);
         paintToggle(view.findViewById(R.id.tile_status), view.findViewById(R.id.check_status), draft.showStatus);
+        paintToggle(view.findViewById(R.id.tile_battery), view.findViewById(R.id.check_battery), draft.showBattery);
+        view.findViewById(R.id.mini_battery).setBackground(rounded(day, 14));
+        view.findViewById(R.id.mini_battery_text).setAlpha(draft.showBattery ? 1f : 0.35f);
         paintToggle(view.findViewById(R.id.tile_pet), view.findViewById(R.id.check_pet), draft.pet);
         view.findViewById(R.id.mini_pet).setBackground(rounded(day, 14));
         view.findViewById(R.id.mini_pet_image).setAlpha(draft.pet ? 1f : 0.3f);
