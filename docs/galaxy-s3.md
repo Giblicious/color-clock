@@ -33,7 +33,7 @@ adb -s SERIAL shell dpm set-device-owner com.giblicious.colorclock.kitkat/com.gi
 adb -s SERIAL shell am start -n com.giblicious.colorclock.kitkat/com.giblicious.colorclock.MainActivity
 ```
 
-Enable **Child lock** in the clock's settings to protect its kiosk exit. Android 7 still offers the power menu. Color Clock blocks safe mode and third-party overlays while the kiosk is active. [Android lock task mode](https://developer.android.com/work/dpc/dedicated-devices/lock-task-mode)
+Enable **Child lock** in the clock's settings to protect its kiosk exit. Color Clock blocks safe mode and third-party overlays while the kiosk is active. Android 7 lacks a device-owner switch for the power menu. On a rooted Sprint SPH-L710 running Android 7.1, Color Clock KitKat can also block the physical power key during Child Lock. Turn Child Lock or kiosk mode off to restore the key. The hardware may still force a restart if held long enough. [Android lock task mode](https://developer.android.com/work/dpc/dedicated-devices/lock-task-mode)
 
 On Android 6 or later, Color Clock KitKat checks GitHub on startup and every six hours. It installs its `color-clock-kitkat-<versionCode>.apk` silently when set as device owner. **Device > Check for update** starts a check immediately.
 

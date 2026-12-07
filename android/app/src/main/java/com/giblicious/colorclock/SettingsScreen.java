@@ -139,6 +139,7 @@ final class SettingsScreen {
     void refreshStatus() {
         if (view == null) return;
         refreshNap();
+        refreshPowerButtonNote();
         ((TextView) view.findViewById(R.id.device_facts)).setText(host.deviceFacts());
         ((TextView) view.findViewById(R.id.update_info)).setText(host.updateInfo());
         Button kiosk = view.findViewById(R.id.kiosk);
@@ -510,13 +511,24 @@ final class SettingsScreen {
 
     private void bindLock() {
         view.findViewById(R.id.tile_lock).setOnClickListener(v -> { childLock = !childLock; tap(v); refreshLock(); });
-        if (Build.VERSION.SDK_INT < 28 || !Kiosk.isDeviceOwner(activity)) {
-            ((TextView) view.findViewById(R.id.lock_power_note)).setText("The phone's power menu is still available.");
-        }
         refreshLock();
     }
 
+    private void refreshPowerButtonNote() {
+        TextView note = view.findViewById(R.id.lock_power_note);
+        if (LegacyPowerButton.supported()) {
+            note.setText(LegacyPowerButton.isBlocked()
+                    ? "The physical power button is blocked."
+                    : "Blocking the physical power button requires kiosk mode and root access.");
+        } else if (Build.VERSION.SDK_INT >= 28 && Kiosk.isDeviceOwner(activity)) {
+            note.setText("Child Lock hides the power menu. A short press can still turn the screen off.");
+        } else {
+            note.setText("The phone's power menu is still available.");
+        }
+    }
+
     private void refreshLock() {
+        refreshPowerButtonNote();
         paintToggle(view.findViewById(R.id.tile_lock), view.findViewById(R.id.check_lock), childLock);
         ((ImageView) view.findViewById(R.id.lock_icon)).setColorFilter(activity.getResources().getColor(childLock ? R.color.accent : R.color.text_muted));
         int day = Color.parseColor(draft.dayColor);

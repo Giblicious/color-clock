@@ -61,6 +61,7 @@ final class Kiosk {
             dpm.setGlobalSetting(admin, Settings.Global.STAY_ON_WHILE_PLUGGED_IN, stayOn);
         }
         if (BuildConfig.KITKAT_BUILD) setLegacyRestrictions(dpm, admin, prefs.kioskWanted());
+        LegacyPowerButton.setBlocked(prefs.kioskWanted() && prefs.childLock());
     }
 
     static void lock(Activity activity) {
@@ -81,6 +82,7 @@ final class Kiosk {
     }
 
     static void unlock(Activity activity) {
+        LegacyPowerButton.setBlocked(false);
         if (Build.VERSION.SDK_INT >= 23 && isLocked(activity)) activity.stopLockTask();
         setHome(activity, false);
         if (Build.VERSION.SDK_INT < 23 || !isDeviceOwner(activity)) return;
@@ -94,7 +96,7 @@ final class Kiosk {
         if (BuildConfig.KITKAT_BUILD) setLegacyRestrictions(dpm, admin, false);
     }
 
-    // Android 7 still shows its power menu. Prevent safe mode and third-party overlays in kiosk.
+    // Android 7 cannot hide the power menu through the device-owner policy.
     @android.annotation.TargetApi(23)
     private static void setLegacyRestrictions(DevicePolicyManager dpm, ComponentName admin, boolean locked) {
         if (locked) {
